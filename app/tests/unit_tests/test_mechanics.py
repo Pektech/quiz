@@ -24,7 +24,8 @@ def test_create_questions_list():
 
 
 @pytest.mark.parametrize(
-    question, correct_question_index, correct_answer_index, [fake_question]
+    "question,correct_question_index,correct_answer_index",
+    [(fake_question, 0, 1)],
 )
 def test_populate_round_answers(question, correct_question_index, correct_answer_index):
     pass

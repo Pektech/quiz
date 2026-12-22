@@ -46,7 +46,7 @@ def ask_question(handler_input):
     current_question_index = session["CURRENT_Q_INDEX"]
     answer_count = session["ANSWER_COUNT"]
     questions = session["Q_List"]
-    correct_answer_index = randrange(0, answer_count - 1, 1)
+    correct_answer_index = randrange(0, answer_count)
     round_answers = populate_round_answers(
         questions[current_question_index], current_question_index, correct_answer_index
     )
@@ -91,7 +91,7 @@ class StartQuizHandler(AbstractRequestHandler):
         if session.get("GAME_RUNNING") == 1:
             output = render_template("playing")
             session["last_speech"] = output
-            return _speak(handler_input, output)
+            return _speak(handler_input, output, reprompt=output)
         next_question = ask_question(handler_input)
         session["GAME_RUNNING"] = 1
         session["last_speech"] = next_question
@@ -124,12 +124,12 @@ class AnswerQuestionHandler(AbstractRequestHandler):
             output = render_template("error")
             session["last_speech"] = output
             return _speak(handler_input, output, reprompt=output)
-        if user_answer > 3:
+        if not 0 <= user_answer < session["ANSWER_COUNT"]:
             output = render_template("error")
             session["last_speech"] = output
             return _speak(handler_input, output, reprompt=output)
         current_q_index = session["CURRENT_Q_INDEX"]
-        while current_q_index < 9:
+        if current_q_index < 9:
             correct_answer_index = session["CORRECT_ANSWER_INDEX"]
             score = session["SCORE"]
             session["CURRENT_Q_INDEX"] += 1
